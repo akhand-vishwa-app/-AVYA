@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVYA Official App</title>
+    <style>
+        :root { --primary: #ff4500; --secondary: #2e7d32; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; text-align: center; }
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: 15px; border-top: 4px solid var(--primary); }
+        
+        /* Notice Board Style */
+        #notice-display { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; border-radius: 8px; color: #856404; font-weight: bold; margin-bottom: 15px; display: none; }
+        
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        
+        .role-tabs { display: flex; gap: 5px; margin-bottom: 15px; background: #eee; padding: 5px; border-radius: 8px; }
+        .tab { flex: 1; padding: 8px; cursor: pointer; border-radius: 5px; font-size: 14px; }
+        .tab.active { background: var(--primary); color: white; }
+
+        .membership-card { border: 2px solid var(--primary); border-radius: 12px; padding: 15px; text-align: left; background: white; position: relative; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="color:var(--primary); margin-bottom:0;">AVYA PORTAL</h1>
+    <p style="margin-top:5px; font-weight:bold;">अखंड विश्व युवा अर्चना</p>
+
+    <div id="notice-display">
+        📢 <span id="notice-text">SABHI SADA SYON KE LIYE NOTICE...</span>
+    </div>
+
+    <div id="main-ui">
+        <div class="role-tabs">
+            <div id="t-mem" class="tab active" onclick="switchUI('mem')">Member</div>
+            <div id="t-adm" class="tab" onclick="switchUI('adm')">Admin Login</div>
+            <div id="t-own" class="tab" onclick="switchUI('own')">Owner Login</div>
+        </div>
+
+        <div id="mem-box" class="card">
+            <h3>Sadasya Registration</h3>
+            <input type="text" id="mName" placeholder="Pura Naam">
+            <input type="text" id="mPhone" placeholder="Mobile Number">
+            <input type="text" id="mAadhar" placeholder="Aadhar Card Number">
+            <button onclick="makeCard()">Card Banayein</button>
+        </div>
+
+        <div id="secure-box" class="card hidden">
+            <h3 id="login-title">Admin Login</h3>
+            <input type="password" id="loginPass" placeholder="Enter Secret Code">
+            <button id="loginBtn" onclick="verifyLogin()">Login Karein</button>
+            
+            <div id="owner-controls" class="hidden">
+                <hr>
+                <h4>📢 Notice Board Update Karein</h4>
+                <textarea id="new-notice" placeholder="Yahan jo likhenge wo sabko dikhega..."></textarea>
+                <button style="background:var(--secondary);" onclick="postNotice()">Update Notice</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="card-ui" class="hidden">
+        <div class="card">
+            <h2 style="color:var(--secondary);">Swagat Hai!</h2>
+            <div class="membership-card">
+                <b style="color:var(--primary);">AVYA OFFICIAL MEMBER</b><hr>
+                <b>Naam:</b> <span id="out-name">---</span><br>
+                <b>Phone:</b> <span id="out-phone">---</span><br>
+                <b>Aadhar:</b> <span id="out-aadhar">---</span>
+                <p style="font-size:10px; margin-top:10px;">Vande Mataram!</p>
+            </div>
+            <button onclick="location.reload()" style="background:#666;">Back</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentRole = 'mem';
+
+    function switchUI(role) {
+        currentRole = role;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('t-' + role).classList.add('active');
+
+        document.getElementById('mem-box').classList.add('hidden');
+        document.getElementById('secure-box').classList.add('hidden');
+
+        if(role === 'mem') {
+            document.getElementById('mem-box').classList.remove('hidden');
+        } else {
+            document.getElementById('secure-box').classList.remove('hidden');
+            document.getElementById('login-title').innerText = role === 'adm' ? "Admin Login" : "Owner Login";
+        }
+    }
+
+    function verifyLogin() {
+        let pass = document.getElementById('loginPass').value;
+        // Aapka Secret Code: Owner ke liye "1122" aur Admin ke liye "3344" rakha hai
+        if(currentRole === 'own' && pass === "1122") {
+            alert("Owner Login Success!");
+            document.getElementById('owner-controls').classList.remove('hidden');
+            document.getElementById('loginPass').classList.add('hidden');
+            document.getElementById('loginBtn').classList.add('hidden');
+        } else if(currentRole === 'adm' && pass === "3344") {
+            alert("Admin Login Success!");
+            // Admin dash board logic yahan
+        } else {
+            alert("Galat Code! Sirf Owner/Admin hi khol sakte hain.");
+        }
+    }
+
+    function postNotice() {
+        let msg = document.getElementById('new-notice').value;
+        if(msg === "") { alert("Message likhein"); return; }
+        // Local save (Demo ke liye)
+        localStorage.setItem('avyaNotice', msg);
+        alert("Notice update ho gaya! Sabhi members ko dikhega.");
+        location.reload();
+    }
+
+    // Har baar page khulne par notice check karega
+    window.onload = function() {
+        let savedNotice = localStorage.getItem('avyaNotice');
+        if(savedNotice) {
+            document.getElementById('notice-display').style.display = 'block';
+            document.getElementById('notice-text').innerText = savedNotice;
+        }
+    }
+
+    function makeCard() {
+        let name = document.getElementById('mName').value;
+        let phone = document.getElementById('mPhone').value;
+        let aadhar = document.getElementById('mAadhar').value;
+
+        if(!name || !phone || !aadhar) { alert("Sari jankari bharein"); return; }
+
+        document.getElementById('out-name').innerText = name;
+        document.getElementById('out-phone').innerText = phone;
+        document.getElementById('out-aadhar').innerText = "XXXX-XXXX-" + aadhar.slice(-4);
+
+        document.getElementById('main-ui').classList.add('hidden');
+        document.getElementById('card-ui').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
